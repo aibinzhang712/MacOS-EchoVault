@@ -69,6 +69,19 @@ enum UIPreviewHarness {
                 return
             }
 
+            if let snapshotPath, !snapshotPath.isEmpty,
+               let settingsPage = resolveSettingsPage(mode) {
+                if settingsPage == .recording {
+                    appState.privacyMode = true
+                }
+                captureSettingsSnapshot(
+                    page: settingsPage,
+                    isDark: isDark,
+                    to: snapshotPath
+                )
+                return
+            }
+
             present(
                 mode: mode,
                 authStage: authStage,
@@ -190,6 +203,10 @@ enum UIPreviewHarness {
 
         let now = Date()
         let docs = URL.documentsDirectory
+        appState.inboxRootPath = docs.appendingPathComponent("EchoVault Inbox", isDirectory: true).path
+        appState.deliverToInbox = true
+        appState.preprocessInboxAudio = true
+        appState.quickSaveRootPath = docs.appendingPathComponent("QuickRecordings", isDirectory: true).path
         appState.recentTopics = ["季度产品复盘", "供应链对接评审", "需求访谈沟通", "日常沟通"]
         appState.recentCustomers = ["星河科技", "远景咨询", "晨曦制造"]
         appState.setPreviewRecentRecordings([
@@ -236,6 +253,74 @@ enum UIPreviewHarness {
         ]
         for i in 0..<min(micPattern.count, sysPattern.count) {
             levelHistory.push(mic: micPattern[i], system: sysPattern[i])
+        }
+    }
+
+    private static func resolveSettingsPage(_ mode: String) -> SettingsPage? {
+        switch mode {
+        case "settings", "settings-general": return .general
+        case "settings-recording": return .recording
+        case "settings-alerts": return .alertsAndSounds
+        case "settings-storage": return .storage
+        case "settings-categories": return .categoriesAndCustomers
+        case "settings-shortcuts": return .shortcuts
+        case "settings-about": return .about
+        default: return nil
+        }
+    }
+
+    private static func captureSettingsSnapshot(
+        page: SettingsPage,
+        isDark: Bool,
+        to path: String
+    ) {
+        guard let (appState, coordinator, hotKeyManager) = SettingsWindowController.shared.debugSnapshotParts() else {
+            NSApp.terminate(nil)
+            return
+        }
+        if page == .shortcuts {
+            hotKeyManager.singleKeys.settings.holdEnabled = true
+            hotKeyManager.singleKeys.settings.tripleEnabled = true
+        }
+        let width: CGFloat = 760
+        let height: CGFloat
+        switch page {
+        case .recording: height = 770
+        case .shortcuts: height = 620
+        default: height = 540
+        }
+        let rootView = PreviewSettingsWindow(
+            page: page,
+            isDark: isDark,
+            appState: appState,
+            coordinator: coordinator,
+            hotKeyManager: hotKeyManager
+        )
+        .frame(width: width, height: height)
+        .environment(\.colorScheme, isDark ? .dark : .light)
+
+        let hostView = NSHostingView(rootView: rootView)
+        hostView.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
+        hostView.frame = NSRect(x: 0, y: 0, width: width, height: height)
+        hostView.layoutSubtreeIfNeeded()
+
+        let win = PreviewKeyWindow(
+            contentRect: NSRect(x: -5000, y: 200, width: width, height: height),
+            styleMask: [.borderless],
+            backing: .buffered,
+            defer: false
+        )
+        win.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
+        win.backgroundColor = .clear
+        win.isOpaque = false
+        win.contentView = hostView
+        NSApp.activate(ignoringOtherApps: true)
+        win.makeKeyAndOrderFront(nil)
+        retainedPopoverWindow = win
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+            captureView(hostView, to: path)
+            NSApp.terminate(nil)
         }
     }
 
@@ -296,6 +381,7 @@ enum UIPreviewHarness {
                 onDidFinishClose: {}
             )
             retainedSaveController = controller
+            NSApp.activate(ignoringOtherApps: true)
             controller.show(freezeCountdownAt: 11.0)
 
         case "save-auth":
@@ -394,6 +480,100 @@ private enum PreviewWallpaperCache {
         guard let cgImage = context.createCGImage(output, from: extent) else { return nil }
         return NSImage(cgImage: cgImage, size: NSSize(width: extent.width, height: extent.height))
     }()
+}
+
+private final class PreviewKeyWindow: NSWindow {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { true }
+}
+
+private struct PreviewSettingsWindow: View {
+    let page: SettingsPage
+    let isDark: Bool
+    @ObservedObject var appState: AppState
+    @ObservedObject var coordinator: RecordingCoordinator
+    let hotKeyManager: HotKeyManager
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        HStack(spacing: 0) {
+            // Native-style macOS sidebar (solid surface for reliable offscreen capture)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 8) {
+                    Circle().fill(Color(red: 1.0, green: 0.37, blue: 0.34)).frame(width: 12, height: 12)
+                    Circle().fill(Color(red: 1.0, green: 0.74, blue: 0.18)).frame(width: 12, height: 12)
+                    Circle().fill(Color(red: 0.16, green: 0.79, blue: 0.25)).frame(width: 12, height: 12)
+                    Spacer()
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 16)
+                .padding(.bottom, 18)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    ForEach(SettingsPage.allCases) { item in
+                        let selected = item == page
+                        HStack(spacing: 9) {
+                            Image(systemName: item.symbol)
+                                .font(.system(size: 13.5, weight: .medium))
+                                .symbolRenderingMode(.hierarchical)
+                                .foregroundStyle(selected ? Color.accentColor : Color.secondary)
+                                .frame(width: 18)
+                            Text(item.title)
+                                .font(.system(size: 13, weight: selected ? .semibold : .regular))
+                                .foregroundStyle(selected ? Color.primary : Color.primary.opacity(0.85))
+                            Spacer()
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                        .background(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(selected
+                                      ? (isDark ? Color.white.opacity(0.11) : Color.black.opacity(0.07))
+                                      : Color.clear)
+                        )
+                    }
+                }
+                .padding(.horizontal, 10)
+                Spacer()
+            }
+            .frame(width: 196)
+            .background(isDark ? Color(white: 0.14) : Color(white: 0.945))
+
+            Rectangle()
+                .fill(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.08))
+                .frame(width: 1)
+
+            // Right detail pane with unified title header + real Settings pane
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text(page.title)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(.primary)
+                    Spacer()
+                }
+                .padding(.horizontal, 20)
+                .frame(height: 46)
+                .background(isDark ? Color(white: 0.115) : Color(white: 0.975))
+
+                Rectangle()
+                    .fill(isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.07))
+                    .frame(height: 1)
+
+                SettingsRootView.debugDetailView(
+                    for: page,
+                    appState: appState,
+                    coordinator: coordinator,
+                    hotKeyManager: hotKeyManager
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .background(isDark ? Color(white: 0.115) : Color(white: 0.975))
+        }
+        .clipShape(shape)
+        .overlay(
+            shape.strokeBorder(isDark ? Color.white.opacity(0.14) : Color.black.opacity(0.12), lineWidth: 1)
+        )
+    }
 }
 
 private struct PreviewGlassBackdrop<Content: View>: View {

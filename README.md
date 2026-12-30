@@ -19,6 +19,10 @@ EchoVault 是一款纯原生 Swift / SwiftUI / AppKit / Core Audio 开发的 mac
 
 > 注意：系统音频为全局采集，会议之外其他应用正在播放的声音也可能进入录音。
 
+<p align="center">
+  <img src="docs/screenshots/hero-showcase.png" alt="EchoVault 总览：硬件刘海灵动岛、菜单栏控制面板与快速命名归档" width="100%">
+</p>
+
 ---
 
 ## 核心特性
@@ -33,6 +37,95 @@ EchoVault 是一款纯原生 Swift / SwiftUI / AppKit / Core Audio 开发的 mac
 - **高可靠录音保护与恢复**：实时 AAC 恢复流、约 4 秒积压自动分段暂存（`Backlog/`）、每路最多约 120 秒应急内存缓冲、约 576 KiB 逐块校验循环三声道末段备份（支持强退后重叠核对自动拼接或极短录音重建），以及基于 `LocalAuthenticationEmbeddedUI` 的内嵌式触控 ID 丢弃保护。
 - **统一录音台账与 `echovault-ctl` CLI**：以 UUID 贯穿恢复会话、永久原件、收件箱分片与最近录音，支持 AI 转写后按分片名或 UUID 反查并自动重命名、重新归类，同时实时/离线同步回主应用。
 - **灵活启动方式**：支持自定义全局组合快捷键（默认 `⌥R`）与可选单键长按 / 三击启动（内置按键测试模式）。
+
+---
+
+## 界面预览
+
+### 菜单栏控制中心与内嵌触控 ID 防误删
+
+<table>
+  <tr>
+    <td align="center" width="33.3%">
+      <img src="docs/screenshots/popover-idle-light.png" alt="菜单栏主面板（待机 · 浅色）" width="100%"><br>
+      <sub><b>待机态（浅色毛玻璃）</b><br>实时展示麦克风 / 系统音频设备与一键开始</sub>
+    </td>
+    <td align="center" width="33.3%">
+      <img src="docs/screenshots/popover-recording-dark.png" alt="菜单栏主面板（录音中 · 深色）" width="100%"><br>
+      <sub><b>录音态（深色毛玻璃）</b><br>双轨实时镜像波形、丢弃 / 结束存储 / 随手存</sub>
+    </td>
+    <td align="center" width="33.3%">
+      <img src="docs/screenshots/popover-touchid-dark.png" alt="菜单栏内嵌触控 ID 丢弃保护" width="100%"><br>
+      <sub><b>内嵌触控 ID 丢弃保护</b><br>原位验证身份，鉴权期间后台录音不中断</sub>
+    </td>
+  </tr>
+</table>
+
+### 硬件刘海灵动岛（六态自适应）
+
+<p align="center">
+  <img src="docs/screenshots/notch-island-states.png" alt="EchoVault 硬件刘海灵动岛 6 种交互状态" width="100%">
+</p>
+
+### 快速命名与分级归档面板
+
+<table>
+  <tr>
+    <td align="center" width="33.3%">
+      <img src="docs/screenshots/save-sheet-light.png" alt="存储录音面板（浅色）" width="100%"><br>
+      <sub><b>浅色外观</b><br>主题/客户芯片、分类胶囊、倒计时自动保存</sub>
+    </td>
+    <td align="center" width="33.3%">
+      <img src="docs/screenshots/save-sheet-dark.png" alt="存储录音面板（深色）" width="100%"><br>
+      <sub><b>深色外观</b><br>实时预览归档路径与收件箱投递勾选</sub>
+    </td>
+    <td align="center" width="33.3%">
+      <img src="docs/screenshots/save-touchid-dark.png" alt="存储面板内嵌触控 ID 永久丢弃保护" width="100%"><br>
+      <sub><b>永久丢弃防误删</b><br>触控 ID / Apple Watch / 登录密码原位鉴权</sub>
+    </td>
+  </tr>
+</table>
+
+### 来电自动提醒与非刘海悬浮胶囊
+
+<p align="center">
+  <img src="docs/screenshots/hud-call-and-pill.png" alt="通话自动检测横幅与外接屏悬浮胶囊" width="100%">
+</p>
+
+### 原生 macOS 27 偏好设置与首启引导
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/settings-recording-dark.png" alt="偏好设置：录音、隐私模式与触控 ID 防误删" width="100%"><br>
+      <sub><b>录音与隐私设置</b> · 格式切换、AGC、蓝牙保真、隐私模式 4 色图标、触控 ID</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/settings-storage-light.png" alt="偏好设置：存储、知识库收件箱联动与随手存" width="100%"><br>
+      <sub><b>存储与知识库联动</b> · 永久目录、收件箱预处理切片、随手存与断电保护</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/settings-shortcuts-dark.png" alt="偏好设置：全局快捷键与单键长按三击启动" width="100%"><br>
+      <sub><b>快捷键与单键启动</b> · 全局组合键、右修饰键长按 / 三击与独立按键测试</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/settings-general-light.png" alt="偏好设置：通用与菜单栏图标样式" width="100%"><br>
+      <sub><b>通用设置</b> · 4 种线性菜单栏图标、悬停展开延时与系统兼容模式</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/settings-categories-light.png" alt="偏好设置：分类排序与常用客户管理" width="100%"><br>
+      <sub><b>分类与客户管理</b> · 拖动排序、内联重命名与常用客户沉淀</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/onboarding-light.png" alt="首次启动三步引导页" width="100%"><br>
+      <sub><b>首启三步引导</b> · 录音格式说明、系统权限与存储目录确认</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 

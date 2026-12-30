@@ -63,4 +63,11 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         NSApp.activate(ignoringOtherApps: true)
         win.makeKeyAndOrderFront(nil)
     }
+
+    #if DEBUG
+    func debugSnapshotParts() -> (AppState, RecordingCoordinator, HotKeyManager)? {
+        guard let appState, let coordinator, let hotKeyManager else { return nil }
+        return (appState, coordinator, hotKeyManager)
+    }
+    #endif
 }

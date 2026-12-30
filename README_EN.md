@@ -19,6 +19,10 @@ EchoVault is a pure-native Swift / SwiftUI / AppKit / Core Audio menu bar record
 
 > Note: System audio capture is global—sound played by other apps during a recording may also be captured.
 
+<p align="center">
+  <img src="docs/screenshots/hero-showcase.png" alt="EchoVault Overview: Hardware Notch Island, Menu Bar Control Center, and Save & Categorize Sheet" width="100%">
+</p>
+
 ---
 
 ## Highlights
@@ -33,6 +37,95 @@ EchoVault is a pure-native Swift / SwiftUI / AppKit / Core Audio menu bar record
 - **Crash, Sleep & Disk-Full Resilience**: Continuous AAC recovery stream, automatic spill-to-disk backlog (`Backlog/`) when writer lags ~4 s, up to ~120 s emergency in-memory buffer per channel, rolling ~576 KiB checksummed 3-channel 16-bit crash tail with overlap-verified auto-splicing, and embedded Touch ID discard protection (`LocalAuthenticationEmbeddedUI`).
 - **Unified Catalog & `echovault-ctl` CLI**: One UUID links recovery sessions, permanent Vault masters, Inbox chunks, and recent recordings. Downstream transcription agents can look up cleared Inbox chunks and safely rename/re-file the Vault master with live/offline app sync.
 - **Flexible Triggers**: Customizable global shortcut (default `⌥R`) plus optional single-key hold and triple-tap triggers with an isolated key-testing mode.
+
+---
+
+## Screenshots
+
+### Menu Bar Control Center & Embedded Touch ID Discard Protection
+
+<table>
+  <tr>
+    <td align="center" width="33.3%">
+      <img src="docs/screenshots/popover-idle-light.png" alt="Menu Bar Popover (Idle, Light Glass)" width="100%"><br>
+      <sub><b>Idle (Light Glass)</b><br>Active mic &amp; output routing with one-click start</sub>
+    </td>
+    <td align="center" width="33.3%">
+      <img src="docs/screenshots/popover-recording-dark.png" alt="Menu Bar Popover (Recording, Dark Glass)" width="100%"><br>
+      <sub><b>Recording (Dark Glass)</b><br>Live mirrored dual-track waveform, discard, stop &amp; quick save</sub>
+    </td>
+    <td align="center" width="33.3%">
+      <img src="docs/screenshots/popover-touchid-dark.png" alt="Embedded Touch ID Discard Protection in Popover" width="100%"><br>
+      <sub><b>Embedded Touch ID Protection</b><br>Inline biometric confirmation while recording continues</sub>
+    </td>
+  </tr>
+</table>
+
+### Hardware Notch Island (All 6 States)
+
+<p align="center">
+  <img src="docs/screenshots/notch-island-states.png" alt="EchoVault Hardware Notch Island in 6 adaptive states" width="100%">
+</p>
+
+### Save & Categorize Sheet & Permanent Discard Guard
+
+<table>
+  <tr>
+    <td align="center" width="33.3%">
+      <img src="docs/screenshots/save-sheet-light.png" alt="Save & Categorize Sheet (Light)" width="100%"><br>
+      <sub><b>Light Appearance</b><br>Recent topic/customer chips, category pills &amp; auto-save countdown</sub>
+    </td>
+    <td align="center" width="33.3%">
+      <img src="docs/screenshots/save-sheet-dark.png" alt="Save & Categorize Sheet (Dark)" width="100%"><br>
+      <sub><b>Dark Appearance</b><br>Live archive path preview &amp; per-recording inbox delivery toggle</sub>
+    </td>
+    <td align="center" width="33.3%">
+      <img src="docs/screenshots/save-touchid-dark.png" alt="Save Sheet Embedded Touch ID Protection" width="100%"><br>
+      <sub><b>Touch ID Discard Guard</b><br>Prevents accidental deletion with Touch ID / Watch / password</sub>
+    </td>
+  </tr>
+</table>
+
+### Call Detection HUD & Non-Notch Floating Pill
+
+<p align="center">
+  <img src="docs/screenshots/hud-call-and-pill.png" alt="Call Detection HUD and Non-Notch Floating Pill" width="100%">
+</p>
+
+### Native macOS 27 Preferences & First-Launch Onboarding
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/settings-recording-dark.png" alt="Preferences: Recording, Privacy Mode & Touch ID" width="100%"><br>
+      <sub><b>Recording &amp; Privacy</b> · Formats, AGC, Bluetooth A2DP, Privacy Mode tints &amp; Touch ID</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/settings-storage-light.png" alt="Preferences: Storage, Inbox Preprocessing & Quick Save" width="100%"><br>
+      <sub><b>Storage &amp; Inbox Pipeline</b> · Vault, 25-min mono preprocessing, Quick Save &amp; crash safety</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/settings-shortcuts-dark.png" alt="Preferences: Global Shortcuts & Single-Key Gestures" width="100%"><br>
+      <sub><b>Shortcuts &amp; Single-Key Triggers</b> · Global combo, hold/triple-tap sliders &amp; sheet hotkeys</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/settings-general-light.png" alt="Preferences: General & Menu Bar Icon Styles" width="100%"><br>
+      <sub><b>General</b> · 4 SF Symbols menu bar icons, hover-to-open delay &amp; compatibility mode</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/settings-categories-light.png" alt="Preferences: Categories & Customer Management" width="100%"><br>
+      <sub><b>Categories &amp; Customers</b> · Drag-to-reorder categories, inline rename &amp; saved customers</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/onboarding-light.png" alt="First-Launch 3-Step Onboarding" width="100%"><br>
+      <sub><b>3-Step Onboarding</b> · Output format guide, permissions &amp; storage confirmation</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 

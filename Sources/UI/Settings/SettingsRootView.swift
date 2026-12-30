@@ -78,6 +78,33 @@ struct SettingsRootView: View {
             AboutSettingsPane(appState: appState)
         }
     }
+
+    #if DEBUG
+    @ViewBuilder
+    static func debugDetailView(
+        for page: SettingsPage,
+        appState: AppState,
+        coordinator: RecordingCoordinator,
+        hotKeyManager: HotKeyManager
+    ) -> some View {
+        switch page {
+        case .general:
+            GeneralSettingsPane(appState: appState)
+        case .recording:
+            RecordingSettingsPane(appState: appState, coordinator: coordinator)
+        case .alertsAndSounds:
+            AlertsSoundsSettingsPane(appState: appState)
+        case .storage:
+            StorageSettingsPane(appState: appState)
+        case .categoriesAndCustomers:
+            CategoriesCustomersSettingsPane(appState: appState)
+        case .shortcuts:
+            ShortcutsSettingsPane(appState: appState, hotKeyManager: hotKeyManager, monitor: hotKeyManager.singleKeys)
+        case .about:
+            AboutSettingsPane(appState: appState)
+        }
+    }
+    #endif
 }
 
 // MARK: - General
