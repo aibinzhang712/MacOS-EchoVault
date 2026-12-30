@@ -1,0 +1,101 @@
+name: EchoVault
+options:
+  bundleIdPrefix: com.aibinzhang
+  deploymentTarget:
+    macOS: "27.0"
+  xcodeVersion: "27.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MACOSX_DEPLOYMENT_TARGET: "27.0"
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: YES
+    ENABLE_APP_SANDBOX: NO
+    ENABLE_HARDENED_RUNTIME: NO
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Automatic
+    PRODUCT_NAME: EchoVault
+    MARKETING_VERSION: "2.10.0"
+    CURRENT_PROJECT_VERSION: "35"
+targets:
+  echovault-ctl:
+    type: tool
+    platform: macOS
+    deploymentTarget: "27.0"
+    settings:
+      base:
+        PRODUCT_NAME: echovault-ctl
+        PRODUCT_BUNDLE_IDENTIFIER: com.aibinzhang.EchoVault.ctl
+        SKIP_INSTALL: YES
+    sources:
+      - path: CLI/main.swift
+      - path: Sources/Recorder/RecordingCatalog.swift
+      - path: Sources/Recorder/AudioFileArchiver.swift
+      - path: Sources/Recorder/RecordingRecovery.swift
+      - path: Sources/Recorder/CrashTail.swift
+      - path: Sources/Recorder/RecoverySplice.swift
+  EchoVault:
+    type: application
+    platform: macOS
+    deploymentTarget: "27.0"
+    sources:
+      - path: Sources
+        excludes:
+          - "**/*.md"
+          - "**/*.icns"
+    info:
+      path: Sources/App/Info.plist
+      properties:
+        CFBundleDisplayName: EchoVault
+        CFBundleShortVersionString: "2.10.0"
+        CFBundleVersion: "35"
+        LSApplicationCategoryType: public.app-category.productivity
+        LSUIElement: true
+        NSHumanReadableCopyright: "Copyright © 2026 Aibin Zhang. All rights reserved."
+        NSMicrophoneUsageDescription: "EchoVault 需要访问麦克风以录制您在会议中的发言。"
+        NSAudioCaptureUsageDescription: "EchoVault 录制系统播放的音频，包括会议及其他应用播放的声音。"
+        NSPrincipalClass: NSApplication
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aibinzhang.EchoVault
+        INFOPLIST_FILE: Sources/App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Sources/App/EchoVault.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        COMBINE_HIDPI_IMAGES: YES
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/../Frameworks"
+    dependencies:
+      - target: echovault-ctl
+        link: false
+        embed: false
+      - sdk: SwiftUI.framework
+      - sdk: AppKit.framework
+      - sdk: CoreAudio.framework
+      - sdk: AudioToolbox.framework
+      - sdk: AVFoundation.framework
+      - sdk: Accelerate.framework
+      - sdk: Carbon.framework
+      - sdk: ServiceManagement.framework
+      - sdk: LocalAuthentication.framework
+      - sdk: LocalAuthenticationEmbeddedUI.framework
+    postBuildScripts:
+      - name: Embed echovault-ctl
+        inputFiles:
+          - "$(BUILT_PRODUCTS_DIR)/echovault-ctl"
+        outputFiles:
+          - "$(TARGET_BUILD_DIR)/$(EXECUTABLE_FOLDER_PATH)/echovault-ctl"
+        script: |
+          set -eu
+          /usr/bin/install -m 755 "$SCRIPT_INPUT_FILE_0" "$SCRIPT_OUTPUT_FILE_0"
+schemes:
+  EchoVault:
+    build:
+      targets:
+        EchoVault: all
+    run:
+      config: Debug
+    archive:
+      config: Release

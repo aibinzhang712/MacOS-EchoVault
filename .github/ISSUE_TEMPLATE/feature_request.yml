@@ -1,0 +1,24 @@
+name: Feature Request / 功能建议
+description: 提出新功能或体验改进建议 / Suggest a new feature or enhancement
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: use_case
+    attributes:
+      label: 使用场景 / Use Case
+      description: 描述你希望解决的实际问题或使用场景。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望方案 / Proposed Solution
+      description: 你理想中的交互方式、CLI 能力或配置项是什么样的？
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 备选方案或补充 / Alternatives & Notes
+      description: 是否有其他思路或参考实现？

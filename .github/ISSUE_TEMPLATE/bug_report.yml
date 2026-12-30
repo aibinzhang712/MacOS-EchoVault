@@ -1,0 +1,38 @@
+name: Bug Report / 问题反馈
+description: 反馈缺陷、音频异常或兼容性问题 / Report a bug, audio issue, or compatibility problem
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述 / Problem Description
+      description: 清晰描述你遇到了什么问题，以及预期行为。
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤 / Steps to Reproduce
+      placeholder: |
+        1. 打开 EchoVault 并选择...
+        2. 开始录音后切换蓝牙耳机...
+        3. 停止录音时...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 运行环境 / Environment
+      placeholder: |
+        - EchoVault 版本（含构建号）：例如 2.10.0 (35)
+        - macOS 版本：例如 macOS 27.3.1
+        - Mac 机型：例如 MacBook Pro (M4)
+        - 音频设备：例如 内置麦克风 + AirPods Pro
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 补充信息 / Additional Context
+      description: 可附上脱敏后的提示文案或截图（请勿上传包含敏感会议内容或真实客户名的录音/日志）。
